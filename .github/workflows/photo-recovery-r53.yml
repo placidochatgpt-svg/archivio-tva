@@ -1,0 +1,90 @@
+name: TVA R53 exact Fandom preview recovery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/photo-recovery-r53.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch exact image loading and validate
+        run: |
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          before=s
+          pairs=json.loads("[[\"async function photoTry26(f,label){const u=typeof f==='string'?knownFile(f):pickFandomFile(f);if(!u)return null;let hit=u;if(!await sharedImageProbe(hit)){hit=imageFallback.get(u);if(!hit||!await sharedImageProbe(hit))return null;}characterImageNotes.set(hit,label);return hit;}\",\"async function photoTry26(f,label){const name=(typeof f==='string'?f:f?.name)?.replace(/^File:/i,'');if(!name)return null;const original=typeof f==='string'?knownFile(name):pickFandomFile(f);const source=fileLink(name);const accept=async u=>{if(!validFandomURL(u)||!await sharedImageProbe(u))return null;fileSource.set(u,source);characterImageNotes.set(u,label);return u;};if(original&&original!==filePath(name)){const u=await accept(original);if(u)return u;}try{const d=await photoQuery26({titles:'File:'+name,prop:'imageinfo',iiprop:'url|mime',iiurlwidth:'450'});for(const p of d.query?.pages||[]){if(p.missing||imageNorm(p.title)!==imageNorm('File:'+name))continue;for(const info of p.imageinfo||[]){if(!/^image\\\\/(jpeg|png|webp)$/.test(info.mime||''))continue;for(const candidate of [info.thumburl,info.url]){const u=await accept(candidate);if(u)return u;}}}}catch{}for(const candidate of [...new Set([original,imageFallback.get(original),filePath(name)])]){const u=await accept(candidate);if(u)return u;}return null;}\"],[\"if(reveal&&titles.length&&r.success){try{u=await photoGallery26(titles,id,reveal);if(u)return u;}catch(e){error=e;}}\",\"if(reveal&&titles.length){try{u=await photoGallery26(titles,id,reveal);if(u)return u;}catch(e){error=e;}}\"],[\"for(const t of titles.slice(0,5)){const d=await photoQuery26({titles:t,redirects:'1',prop:'pageimages',piprop:'name|thumbnail',pilicense:'any',pithumbsize:'450'});\",\"for(const t of titles.slice(0,5)){let d={};try{d=await photoQuery26({titles:t,redirects:'1',prop:'pageimages',piprop:'name|thumbnail',pilicense:'any',pithumbsize:'450'});}catch{}\"]]")
+          for old,new in pairs:
+              if new in s:
+                  assert s.count(new)==1
+                  continue
+              assert s.count(old)==1,old[:100]
+              s=s.replace(old,new,1)
+          for name in ['characterRoster','photoOverrides26','phaseOnePhotoR43','shield5ScenePhotosR27','reviewedEntityPhotos']:
+              pattern=r'^const '+name+r'=.*;$'
+              assert re.search(pattern,before,re.M).group()==re.search(pattern,s,re.M).group()
+          target=s.index('async function photoTry26(')
+          start=s.index('>',s.rfind('<script',0,target))+1
+          end=s.index('</script>',target)
+          Path('/tmp/r53-check.js').write_text(s[start:end],encoding='utf-8')
+          p.write_text(s,encoding='utf-8')
+          PY
+          node --check /tmp/r53-check.js
+      - name: Commit only validated HTML
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "R53: recover exact Marvel Database previews via imageinfo and gallery fallback"
+            git push origin HEAD:main
+          fi
+      - name: Inventory Fandom candidates for first missing images
+        run: |
+          python - <<'PY'
+          import json,urllib.parse,urllib.request,re,concurrent.futures
+          from pathlib import Path
+          rows=[('im3','J.A.R.V.I.S.','Just A Rather Very Intelligent System','iron man 3',None),('a13','Leo Fitz','Leopold Fitz','agents of s h i e l d season 1',(17,22)),('gotg',"L'Altro",'Other (Chitauri)','guardians of the galaxy',None),('gotg','Carina','Carina','guardians of the galaxy',None),('gotg2','Cosmo','Cosmo','guardians of the galaxy vol 2',None),('grs1','Rocket','Rocket Raccoon','i am groot season 1',None),('j1','Wendy Ross-Hogarth','Wendy Ross','jessica jones season 1',None),('ultron','Erik Selvig','Erik Selvig','avengers age of ultron',None),('a31','Leo Fitz','Leopold Fitz','agents of s h i e l d season 3',(1,19))]
+          def norm(s):return re.sub(r'[^a-z0-9]+',' ',s.lower()).strip()
+          def audit(row):
+              project,name,identity,work,block=row
+              result={'project':project,'name':name,'candidates':[]}
+              title=identity+' (Earth-199999)'
+              try:
+                  q=urllib.parse.urlencode(dict(action='query',format='json',formatversion='2',list='allimages',aiprefix=title,ailimit=100,aiprop='url|mime'))
+                  req=urllib.request.Request('https://marvel.fandom.com/api.php?'+q,headers={'User-Agent':'MarvelItaliaFans-TVA-Archive/1.0 (image metadata lookup)'})
+                  with urllib.request.urlopen(req,timeout=12) as res: data=json.load(res)
+                  if 'error' in data: raise ValueError(str(data['error']))
+                  for f in data.get('query',{}).get('allimages',[]):
+                      n=f.get('name','')
+                      if not n.startswith(title+' '):continue
+                      suffix=norm(n[len(title):])
+                      if suffix.startswith('from '):suffix=suffix[5:]
+                      if not (suffix.startswith(work+' ') or suffix.startswith('marvel s '+work+' ')):continue
+                      if project=='gotg' and re.search(r'\bvol\b',suffix):continue
+                      if re.search(r'\b(poster|promo|promotional|banner|cover|cast|comic|lego|concept|group|behind)\b',suffix):continue
+                      if block:
+                          ep=re.search(r'\bseason \d+ (?:episode )?(\d{1,2})\b',suffix)
+                          if not ep or not block[0]<=int(ep.group(1))<=block[1]:continue
+                      if f.get('mime') not in ('image/jpeg','image/png','image/webp'):continue
+                      url=f.get('url','')
+                      u=urllib.parse.urlparse(url)
+                      if u.scheme!='https' or u.hostname not in ('static.wikia.nocookie.net','vignette.wikia.nocookie.net','static.wikia.com') or not u.path.startswith('/marveldatabase/images/'):continue
+                      result['candidates'].append({'file':n,'url':url,'source':'https://marvel.fandom.com/wiki/File:'+urllib.parse.quote(n.replace(' ','_')),'status':'metadata candidate; visual verification pending'})
+                  result['status']='candidates found' if result['candidates'] else 'no exact candidate returned'
+              except Exception as e:result['status']='source unavailable: '+str(e)
+              return result
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool: report=list(pool.map(audit,rows))
+          Path('/tmp/r53-fandom-candidates.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r53-fandom-candidates
+          path: /tmp/r53-fandom-candidates.json
