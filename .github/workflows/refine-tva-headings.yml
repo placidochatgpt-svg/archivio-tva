@@ -1,0 +1,85 @@
+name: Refine TVA section headings
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/refine-tva-headings.yml"
+permissions:
+  contents: write
+jobs:
+  refine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply scoped TVA heading styles
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("index.html")
+          source = path.read_bytes().decode("utf-8")
+          replacements = [
+              ('<h2>Area personale.</h2>', '<h2>Area personale</h2>'),
+              ('<h2>La timeline.</h2>', '<h2>La timeline</h2>'),
+          ]
+          for old, new in replacements:
+              assert source.count(old) == 1, f"Unexpected heading count: {old}"
+              source = source.replace(old, new, 1)
+          assert source.count("</head>") == 1
+          assert 'id="tva-section-headings-refined"' not in source
+          css = """
+          /* Consistent TVA chapter headings; scoped to the two requested sections. */
+          #personal-hub > .ultimate-head, #timeline-start.v26-timeline-intro {
+            position:relative; isolation:isolate; display:block;
+            padding:clamp(15px,2.4vw,27px) clamp(17px,3vw,32px);
+            border:1px solid #d5af7040; border-left:3px solid #d9b778;
+            border-radius:12px;
+            background:linear-gradient(90deg,#d9b7780c,transparent 58%),linear-gradient(125deg,#22271f,#111720 74%);
+          }
+          #personal-hub > .ultimate-head::after, #timeline-start.v26-timeline-intro::after {
+            content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+            background:repeating-linear-gradient(135deg,transparent 0 42px,#d9b77808 43px 44px,transparent 45px 82px);
+          }
+          #personal-hub > .ultimate-head .route-kicker, #timeline-start.v26-timeline-intro > span {
+            display:flex; align-items:center; gap:9px; margin:0 0 7px;
+            font-size:10px; font-weight:850; letter-spacing:.19em; color:#e8c38b; line-height:1.35;
+          }
+          #personal-hub > .ultimate-head .route-kicker::before, #timeline-start.v26-timeline-intro > span::before {
+            content:""; flex:none; width:7px; height:7px; border:1px solid #e8c38b; transform:rotate(45deg);
+          }
+          #personal-hub > .ultimate-head h2, #timeline-start.v26-timeline-intro > h2 {
+            display:flex; align-items:center; gap:clamp(12px,2vw,24px);
+            margin:0 0 7px; font-size:clamp(27px,4vw,46px); line-height:1.08;
+            font-weight:900; letter-spacing:-.035em; text-transform:uppercase; color:#f7ecd9;
+          }
+          #personal-hub > .ultimate-head h2::after, #timeline-start.v26-timeline-intro > h2::after {
+            content:""; flex:1 1 32px; min-width:0; height:1px;
+            background:linear-gradient(90deg,#d9b778a0,#d9b77800);
+          }
+          #personal-hub > .ultimate-head p, #timeline-start.v26-timeline-intro > p {
+            margin:0; color:#b9c1cb; font-size:13px; line-height:1.5;
+          }
+          @media(max-width:700px){
+            #personal-hub > .ultimate-head, #timeline-start.v26-timeline-intro {padding:14px 15px;border-radius:10px;}
+            #personal-hub > .ultimate-head h2, #timeline-start.v26-timeline-intro > h2 {font-size:clamp(22px,6.6vw,32px);gap:10px;}
+            #personal-hub > .ultimate-head .route-kicker, #timeline-start.v26-timeline-intro > span {font-size:9px;letter-spacing:.14em;}
+            #personal-hub > .ultimate-head p, #timeline-start.v26-timeline-intro > p {font-size:12px;}
+          }
+          """
+          source = source.replace("</head>", '<style id="tva-section-headings-refined">' + css + '</style></head>', 1)
+          path.write_bytes(source.encode("utf-8"))
+          assert source.count('id="tva-section-headings-refined"') == 1
+          assert source.count('<h2>Area personale</h2>') == 1
+          assert source.count('<h2>La timeline</h2>') == 1
+          PY
+      - name: Publish changes and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git rm .github/workflows/refine-tva-headings.yml
+          git commit -m "Refine Area personale and La timeline headings in TVA style"
+          git push origin HEAD:main
