@@ -1,0 +1,93 @@
+name: Riorganizza timeline e statistiche TVA
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tva-layout-migration.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sposta i pannelli mantenendo ID, eventi e salvataggi
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_bytes().decode('utf-8')
+          def once(old,new):
+              global s
+              assert s.count(old)==1, ('unexpected count',old[:120],s.count(old))
+              s=s.replace(old,new,1)
+          if 'id="u-dashboard-breakdown"' in s:
+              print('Already migrated')
+              raise SystemExit(0)
+          start=s.index('<div class="v26-dashboard-title" id="mission-control">')
+          route_start=s.index('<section class="route-dashboard"',start)
+          stats_start=s.index('<div class="stats" id="stats"',route_start)
+          watch_start=s.index('<section class="watch-dashboard"',stats_start)
+          end=s.index('</section>',watch_start)+len('</section>')
+          route=s[route_start:stats_start]
+          stats=s[stats_start:end]
+          assert route.endswith('</section>') and stats.endswith('</section>')
+          s=s[:start]+s[end:]
+          once('<div id="u-dashboard" class="ultimate-panel" hidden></div>', '<div id="u-dashboard" class="ultimate-panel" hidden><div id="mission-control" class="tva-statistics-overview"><h3 class="u-heading">Avanzamento del percorso attivo</h3>'+stats+'</div><div id="u-dashboard-breakdown"></div></div>')
+          intro='<div class="v26-timeline-intro"><span>04 / CRONOLOGIA</span><h2>La timeline.</h2><p>Un viaggio tra saghe, fasi e universi. Scegli i filtri per esplorare il tuo percorso.</p></div>'
+          once(intro, intro.replace('class="v26-timeline-intro"','class="v26-timeline-intro" id="timeline-start"')+route)
+          once("function renderPersonalDashboard(){const panel=byId('u-dashboard');","function renderPersonalDashboard(){const panel=byId('u-dashboard-breakdown');")
+          once("['u-dashboard','u-calendar','u-achievements'","['u-dashboard-breakdown','u-calendar','u-achievements'")
+          once('class="v26-primary" href="#timeline"','class="v26-primary" href="#timeline-start"')
+          once('Mission Control gestisce il percorso di visione e il prossimo progetto.', 'La Timeline contiene la scelta del percorso; in Statistiche trovi avanzamento, durata e prossimo progetto.')
+          once('Mission Control · Percorsi','Timeline · Percorsi')
+          once('Mission Control · Avanzamento','Statistiche · Avanzamento')
+          once('const step=tourSteps[index];','const step=tourSteps[index];\n    if(step.selector===\'.watch-dashboard\')document.querySelector(\'[data-u-tab="dashboard"]\')?.click();')
+          # Avoid stale backup advice from the previous UI cleanup.
+          once('I progressi e le preferenze sono salvati nel browser; usa il backup per trasferirli.', 'I progressi e le preferenze sono salvati nel browser.')
+          once('Esporta un backup per conservare i progressi.','I progressi vengono salvati nel browser.')
+          once('I progressi e le preferenze sono conservati nel browser. Dall’Area personale puoi esportare un backup per conservarlo o trasferirlo, e importarlo quando vuoi ripristinare il tuo percorso. Se cambi dispositivo o browser, usa il backup.', 'I progressi e le preferenze sono conservati nel browser corrente. Non sono ancora sincronizzati tra dispositivi.')
+          once("selector:'#export',jump:'#export'","selector:'#personal-hub',jump:'#personal-hub'")
+          once('Vai ai comandi backup ↗','Vai all’Area personale ↗')
+          for marker in ['id="stats"','id="watch-time-total"','id="resume-watch"','id="route-summary"','id="u-dashboard-breakdown"','id="timeline-start"','id="mission-control"']:
+              assert s.count(marker)==1,marker
+          assert s.index('id="u-dashboard"') < s.index('id="stats"') < s.index('id="u-dashboard-breakdown"') < s.index('id="u-calendar"')
+          assert s.index('id="timeline-start"') < s.index('class="route-dashboard"') < s.index('class="v262-settings" open>')
+          assert "localStorage.setItem(episodeStorageKey" in s
+          p.write_bytes(s.encode('utf-8'))
+          print('Timeline and statistics migration verified; unique IDs and local storage preserved.')
+          PY
+      - name: Controlla sintassi degli script
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess,tempfile
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.active=False
+                  self.parts=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='script':
+                      a=dict(attrs)
+                      self.active=not a.get('src') and a.get('type','').lower() in ('','text/javascript','application/javascript','module')
+              def handle_data(self,data):
+                  if self.active:self.parts.append(data)
+              def handle_endtag(self,tag):
+                  if tag=='script' and self.active:
+                      with tempfile.NamedTemporaryFile(suffix='.js',mode='w',encoding='utf-8') as f:
+                          f.write(''.join(self.parts)); f.flush()
+                          subprocess.run(['node','--check',f.name],check=True)
+                      self.active=False
+                      self.parts=[]
+          Scripts().feed(Path('index.html').read_text(encoding='utf-8'))
+          PY
+      - name: Salva modifica
+        run: |
+          if git diff --quiet -- index.html; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html
+          git commit -m "Sposta percorsi nella Timeline e avanzamento nelle Statistiche"
+          git push origin HEAD:main
