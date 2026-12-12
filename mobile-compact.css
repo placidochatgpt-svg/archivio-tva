@@ -1,0 +1,41 @@
+/* TVA: smartphone only. Desktop unchanged. */
+@media(max-width:700px) and (hover:none) and (pointer:coarse){
+html{scroll-padding-top:96px}
+body>header>.shell.nav{width:calc(100% - 16px);display:grid;grid-template-columns:32px minmax(0,1.1fr) minmax(0,.95fr) minmax(0,1.35fr);grid-template-areas:"info map motion spoiler" "jump jump jump jump";gap:5px;align-items:center;padding:5px 0!important;min-height:0}
+body>header>.nav>.brand{display:none!important}
+body>header>.nav>#mm-info-btn{grid-area:info;width:32px;height:34px;min-width:0;margin:0;padding:0!important;font-size:16px}
+body>header>.nav>.mv-launch{grid-area:map;min-width:0;min-height:34px;justify-content:center;text-align:center;white-space:normal!important;line-height:1.13;font-size:10px;padding:4px 3px!important;border-radius:7px}
+body>header>.nav>#motion{grid-area:motion;min-width:0;width:100%;min-height:34px;font-size:10px;line-height:1.15;white-space:normal!important;padding:4px 3px!important;border-radius:7px}
+body>header>.nav>#mode{grid-area:spoiler;min-width:0;width:100%;min-height:34px;padding:4px 5px!important;gap:3px!important;border-radius:7px!important}
+body>header>.nav>#mode .switch-caption{font-size:8px;letter-spacing:0;line-height:1.1;white-space:nowrap}
+body>header>.nav>#mode .switch-state{font-size:9px;letter-spacing:0}
+body>header>.nav>#mode .switch-track{width:29px;height:17px;padding:2px;transform:none}
+body>header>.nav>#mode .switch-track i{height:11px;width:11px}
+body>header>.nav>#mode[aria-checked=true] .switch-track i{transform:translateX(12px)}
+body>header>.nav>#chapterjump{grid-area:jump;min-width:0;width:100%;max-width:none;min-height:30px;font-size:12px;padding:4px 7px!important;margin:0}
+body>header>.readbar{height:2px}
+#mif-global-tva{padding:0 8px}#mif-global-tva .mif-global-top{padding:7px 0}
+#mif-global-tva .mif-global-menu a,#mif-global-tva .mif-global-menu span{padding:7px 8px;min-height:39px;font-size:9px}
+#mif-global-tva .mif-global-menu small{font-size:8px}#mif-global-tva .mif-global-home svg{width:14px;height:14px}
+#u-achievements.ultimate-panel{padding:8px;border-radius:12px}
+#u-achievements .tva-medal-head{padding:9px 10px;margin-bottom:8px;gap:6px;border-radius:9px}
+#u-achievements .tva-medal-kicker{font-size:8px;letter-spacing:.1em}#u-achievements .tva-medal-head h3{font-size:19px;margin:2px 0}
+#u-achievements .tva-medal-head p{font-size:11px;line-height:1.35;margin:3px 0 0}
+#u-achievements .tva-medal-total{gap:3px 8px}#u-achievements .tva-medal-total strong{font-size:19px}#u-achievements .tva-medal-total span{font-size:8px}#u-achievements .tva-medal-total progress{height:4px}
+#u-achievements .tva-medal-filters{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}#u-achievements .tva-medal-filters label{font-size:9px}#u-achievements .tva-medal-filters select{font-size:12px;min-height:32px;padding:4px 6px}#u-achievements .tva-medal-filters #tva-medal-count{grid-column:1/-1;text-align:right;font-size:10px;margin:0}
+#u-achievements .tva-medal-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;max-height:min(350px,48vh);padding:1px 3px 3px 1px;overscroll-behavior:auto}
+#u-achievements .tva-medal-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"medal tier tier" "medal title title" "medal desc desc" "medal bar count";gap:2px 8px;align-items:center;text-align:left;padding:7px 8px;border-radius:9px;min-height:0}
+#u-achievements .tva-medal-card>.tva-medal{grid-area:medal;width:44px;height:54px;margin:0;align-self:center}
+#u-achievements .tva-medal-card .tva-medal-ribbon{width:24px;height:27px;left:calc(50% - 12px)}
+#u-achievements .tva-medal-card .tva-medal-coin{height:44px;box-shadow:0 2px 5px #0007,inset 0 0 0 2px var(--metal),inset 0 0 0 3px var(--metal-dark)}
+#u-achievements .tva-medal-card .tva-medal-coin:before{inset:5px;box-shadow:none}#u-achievements .tva-medal-card .tva-medal-coin:after{inset:2px}
+#u-achievements .tva-medal-card .tva-medal-symbol{font-size:19px;transform:translateY(-2px)}#u-achievements .tva-medal-card .tva-medal-inscription{font-size:5px;bottom:7px}
+#u-achievements .tva-medal-card .tva-medal-tier{grid-area:tier;font-size:8px;line-height:1.15}#u-achievements .tva-medal-card h4{grid-area:title;font-size:12px;line-height:1.2;margin:0}#u-achievements .tva-medal-card p{grid-area:desc;font-size:10px;line-height:1.25;margin:0}#u-achievements .tva-medal-card progress{grid-area:bar;width:100%;height:4px;margin:2px 0 0}#u-achievements .tva-medal-card small{grid-area:count;font-size:9px;margin:0}#u-achievements .tva-medal-note{font-size:10px;line-height:1.35;margin:7px 0 0}
+#timeline .card[data-secondary].is-compact{width:91%;grid-template-columns:47px minmax(0,1fr);gap:7px 9px;padding:8px 9px;min-height:0;border-radius:8px;align-self:flex-start;scroll-margin-top:96px}
+#timeline .card[data-secondary].is-compact>div{min-width:0}#timeline .card[data-secondary].is-compact .posterbox{width:100%;max-width:47px}#timeline .card[data-secondary].is-compact .posterbox .arttitle{font-size:7px}
+#timeline .card[data-secondary].is-compact .project-meta{gap:3px;margin:0 0 3px}#timeline .card[data-secondary].is-compact .project-meta .eyebrow{font-size:9px;flex:1 1 100%;margin:0}#timeline .card[data-secondary].is-compact .media-type{font-size:9px;line-height:1.15;padding:3px 5px}#timeline .card[data-secondary].is-compact .compact-toggle{font-size:10px;min-height:32px;gap:4px;padding:4px 6px}#timeline .card[data-secondary].is-compact h4{font-size:15px;line-height:1.17;margin:2px 0 4px;letter-spacing:-.02em}
+#timeline .card[data-secondary].is-compact .tags{gap:3px;margin:3px 0}#timeline .card[data-secondary].is-compact .tags .tag,#timeline .card[data-secondary].is-compact .earthbadge{font-size:9px;padding:2px 5px}#timeline .card[data-secondary].is-compact .duration-tag{font-size:9px;padding:2px 4px;margin:2px 0}#timeline .card[data-secondary].is-compact .check{font-size:11px;margin:4px 0 0;padding:4px 6px;min-height:32px}#timeline .card[data-secondary].is-compact .check input{width:17px;height:17px}
+#timeline .card[data-secondary].is-compact .tva-news-link,#timeline .card[data-secondary].is-compact .u-collect,#timeline .card[data-secondary].is-compact .project-spoiler-extras,#timeline .card[data-secondary].is-compact .episode-panel,#timeline .card[data-secondary].is-compact .prerequisites{display:none!important}
+#timeline .card[data-secondary].is-compact .warning{font-size:10px;line-height:1.3;padding:4px 6px;margin:4px 0}#timeline .card:not(.is-compact){scroll-margin-top:96px}
+#mm-guide-launcher{padding:4px 10px 4px 6px!important;gap:7px;max-width:calc(100vw - 20px)}#mm-guide-launcher .mm-character{width:33px;height:39px}#mm-guide-launcher strong{font-size:13px!important}#mm-guide-launcher small{font-size:8px!important;letter-spacing:.08em}
+}
