@@ -1,4 +1,4 @@
-name: Apply shared portal navigation once
+name: Update Miss Minutes guide
 on:
   push:
     branches: [main]
@@ -18,19 +18,44 @@ jobs:
           from pathlib import Path
           p=Path('index.html')
           s=p.read_text(encoding='utf-8')
-          if '/portal-navigation-v4.css' in s:
+          marker='const tourSteps='+"[{\"selector\":\"#mif-global-tva .mif-unified-menu\",\"title\":\"La barra del sito\",\"text\":\"La barra rimane in alto mentre scorri: passa da Archivio TVA a News & Update o Home. Gioca e Shop sono in arrivo. Puoi riaprire Miss Minutes dal pulsante di assistenza in basso.\",\"sticky\":true},{\"selector\":\"#hero-mode\",\"title\":\"Protezione spoiler\",\"text\":\"Accanto al titolo trovi l’interruttore Spoiler. Disattivati significa protezione attiva: le informazioni si sbloccano segnando i progetti visti. Attivare gli spoiler non modifica le spunte.\"},{\"selector\":\".archive-launch.feature-launch:not(.map-launch-card)\",\"title\":\"Enciclopedia dei personaggi\",\"text\":\"Esplora l’archivio apre personaggi, varianti, squadre, organizzazioni e oggetti. Cerca per nome, alias o progetto; i dossier protetti rispettano le tue visioni.\"},{\"selector\":\".map-launch-card\",\"title\":\"Mappa del Multiverso\",\"text\":\"Apri osservatorio per esplorare le Terre, i collegamenti e le ramificazioni. Puoi usare ricerca, filtri e navigatore cosmico per tracciare una rotta tra realtà.\"},{\"selector\":\"#personal-hub > summary\",\"title\":\"Area personale\",\"text\":\"Questa sezione parte chiusa. Tocca Apri area personale per accedere a Statistiche, Traguardi, Calendario, La mia collezione, Ricerca universale e Le mie maratone.\",\"collapsePersonal\":true},{\"selector\":\"#mission-control\",\"mobileSelector\":\".watch-dashboard .watch-grid\",\"tab\":\"dashboard\",\"title\":\"Statistiche\",\"text\":\"Controlla l’avanzamento del percorso, il tempo già visto e quello rimanente. Continua la visione ti porta al prossimo progetto. Le statistiche dettagliate sono suddivise per fase, Terra e tipologia.\"},{\"selector\":\"#u-achievements\",\"mobileSelector\":\"[data-u-tab='achievements']\",\"tab\":\"achievements\",\"title\":\"Traguardi\",\"text\":\"Il medagliere si aggiorna completando progetti ed episodi. Qui puoi consultare i traguardi sbloccati e quelli ancora da conquistare.\"},{\"selector\":\"#u-calendar .u-heading\",\"tab\":\"calendar\",\"title\":\"Calendario\",\"text\":\"Consulta le prossime uscite, le date annunciate e i countdown disponibili. Le date possono cambiare; apri la scheda di un progetto per approfondire.\"},{\"selector\":\"#u-collection-kind\",\"tab\":\"collection\",\"title\":\"La mia collezione\",\"text\":\"Raccogli preferiti, titoli da rivedere, personaggi preferiti e cronologia personale. Le spunte e le preferenze sono salvate nel browser corrente.\"},{\"selector\":\"#u-query\",\"tab\":\"search\",\"title\":\"Ricerca universale\",\"text\":\"Cerca progetti, personaggi, interpreti, Terre, squadre e oggetti. Usa il filtro per categoria per restringere i risultati.\"},{\"selector\":\"#u-routes .u-tools\",\"tab\":\"routes\",\"title\":\"Le mie maratone\",\"text\":\"Crea una maratona personalizzata, scegli i progetti, salvala e attivala. La ritroverai tra i percorsi della Timeline.\"},{\"selector\":\"#timeline-start\",\"title\":\"La timeline\",\"text\":\"Da qui inizia il viaggio tra saghe, fasi e universi. Sotto il titolo trovi la scelta del percorso e il pannello Filtri e impostazioni.\",\"collapsePersonal\":true},{\"selector\":\".route-options\",\"mobileSelector\":\".route-dashboard .route-option[aria-pressed='true']\",\"title\":\"Scegli il percorso\",\"text\":\"Completa, Trama principale, Verso Doomsday e Secret Wars o Maratona personale: scegli cosa seguire. Cambiare percorso non cancella le spunte.\"},{\"selector\":\".v262-settings > summary\",\"title\":\"Filtri e impostazioni\",\"text\":\"Il pannello parte chiuso. Aprilo per cercare titoli, personaggi o fasi, scegliere ordine, universo, Terra, stato e tipo. Puoi invertire l’ordine e azzerare i filtri senza perdere i progressi.\",\"collapseFilters\":true},{\"selector\":\".v262-settings .toolbar\",\"mobileSelector\":\"#query\",\"title\":\"Personalizza la Timeline\",\"text\":\"Usa i controlli per passare tra ordine multiversale, cronologico e di pubblicazione e affinare la vista. Le spunte rimangono salvate.\",\"openFilters\":true},{\"selector\":\"#timeline .card\",\"mobileSelector\":\"#timeline .card h4\",\"fallback\":\"#timeline-start\",\"title\":\"Schede dei progetti e spunte\",\"text\":\"Apri le schede per informazioni, prerequisiti e avvisi post-credit, quando presenti. Segna i progetti visti e usa la checklist episodi delle serie. I collegamenti alle News compaiono per i progetti non ancora usciti.\"}]"+';'
+          if marker in s:
               raise SystemExit(0)
-          assert s.count('/portal-navigation.css?v=3')==1
-          s=s.replace('/portal-navigation.css?v=3','/portal-navigation-v4.css',1)
-          assert s.count('id="mif-global-tva"')==1
+          start=s.index('  if(document.getElementById(\'mm-guide-launcher\'))')
+          end=s.index('</script>', start)
+          old=s[start:end]
+          guide=old
+          def replace(old_text,new_text):
+              global guide
+              assert guide.count(old_text)==1, old_text[:120]
+              guide=guide.replace(old_text,new_text,1)
+          guide,n=re.subn(r'const tourSteps=\[[^\n]*\];',lambda m:marker,guide)
+          assert n==1
+          replace('TOUR GUIDATO · 1/10','TOUR GUIDATO')
+          replace('Salvataggi<small>Backup e trasferimento','Salvataggi<small>Progressi nel browser')
+          replace('Backup e salvataggi','Salvataggio dei progressi')
+          replace('L’Area personale si apre sul medagliere: completa progetti ed episodi per sbloccare traguardi e ricevere le notifiche. Le altre schede raccolgono statistiche, calendario, collezione, ricerca e maratone. La Timeline contiene la scelta del percorso; in Statistiche trovi avanzamento, durata e prossimo progetto.','L’Area personale parte chiusa: aprila per consultare Statistiche, Traguardi, Calendario, La mia collezione, Ricerca universale e Le mie maratone. La scelta del percorso è nella Timeline. Completa progetti ed episodi per aggiornare i progressi e sbloccare il medagliere.')
+          replace('All’inizio della Timeline trovi Filtri e impostazioni.','All’inizio della Timeline scegli il percorso di visione; subito sotto trovi Filtri e impostazioni, inizialmente chiuso.')
+          replace('I progressi e le preferenze sono conservati nel browser corrente. Non sono ancora sincronizzati tra dispositivi.','I progressi e le preferenze sono salvati automaticamente nel browser corrente. Non sono ancora sincronizzati tra dispositivi: non occorre esportare o importare backup.')
+          replace('      else if(selector===\'#hero-mode\' || selector===\'#export\') target.focus({preventScroll:true});','      else if(selector===\'#hero-mode\') target.focus({preventScroll:true});')
+          guide,n=re.subn(r'  function renderTourStep\(index\)\{[\s\S]*?\n  \}\n(?=  function startTour)',lambda m:"  function renderTourStep(index){\n    clearHighlight();\n    if(index<0||index>=tourSteps.length){stopTour(true);return;}\n    currentTour=index;\n    const step=tourSteps[index], personal=document.getElementById('personal-hub'), filters=document.querySelector('.v262-settings');\n    if(step.collapsePersonal&&personal) personal.open=false;\n    if(step.tab&&personal){personal.open=true;document.querySelector('[data-u-tab=\"'+step.tab+'\"]')?.click();}\n    if(step.collapseFilters&&filters) filters.open=false;\n    if(step.openFilters&&filters) filters.open=true;\n    const visible=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';\n    let target=document.querySelector(window.innerWidth<=720&&step.mobileSelector?step.mobileSelector:step.selector);\n    if(!visible(target)) target=document.querySelector(step.selector);\n    if(!visible(target)&&step.fallback) target=document.querySelector(step.fallback);\n    if(visible(target)){\n      currentTarget=target;\n      if(step.sticky) window.scrollTo({top:0,behavior:'instant'});\n      else {\n        const stickyBottom=()=>Math.max(0,...[document.querySelector('#mif-global-tva'),document.querySelector('body>header')].filter(el=>visible(el)&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));\n        target.scrollIntoView({behavior:'instant',block:'start'});\n        window.scrollBy(0,target.getBoundingClientRect().top-stickyBottom()-12);\n      }\n    }\n    document.getElementById('mm-tour-step').textContent='TOUR GUIDATO · '+(index+1)+'/'+tourSteps.length;\n    document.getElementById('mm-tour-title').textContent=step.title;\n    document.getElementById('mm-tour-text').textContent=step.text;\n    document.getElementById('mm-tour-progress-fill').style.width=((index+1)/tourSteps.length*100)+'%';\n    document.getElementById('mm-tour-prev').disabled=index===0;\n    document.getElementById('mm-tour-prev').style.opacity=index===0?'.45':'1';\n    document.getElementById('mm-tour-next').textContent=index===tourSteps.length-1?'Concludi ✓':'Avanti →';\n    tourCard.classList.add('is-visible');\n    updateSpotlight();requestAnimationFrame(updateSpotlight);\n  }\n",guide)
+          assert n==1
+          replace('  let currentTour=-1;', '  let currentTour=-1;\n  let tourState=null;')
+          replace('    currentTour=-1;\n    tourCard.classList.remove', '    currentTour=-1;\n    if(tourState){const p=document.getElementById("personal-hub"),f=document.querySelector(".v262-settings");if(p)p.open=tourState.personal;if(f)f.open=tourState.filters;if(tourState.tab)document.querySelector(\'[data-u-tab="\'+tourState.tab+\'"]\')?.click();tourState=null;}\n    tourCard.classList.remove')
+          replace('  function startTour(){','  function startTour(){\n    tourState={personal:!!document.getElementById("personal-hub")?.open,filters:!!document.querySelector(".v262-settings")?.open,tab:document.querySelector("[data-u-tab][aria-pressed=true]")?.dataset.uTab};')
+          replace('stopTour(true));\n\n  if(new URLSearchParams', 'stopTour(false));\n\n  if(new URLSearchParams')
+          assert guide!=old and 'header .nav' not in guide
+          s=s[:start]+guide+s[end:]
           p.write_text(s,encoding='utf-8')
+          Path('/tmp/miss-minutes-check.js').write_text('(function(){'+chr(10)+guide,encoding='utf-8')
           PY
+          node --check /tmp/miss-minutes-check.js
       - name: Commit only the navigation patch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           if ! git diff --cached --quiet; then
-            git commit -m "Load fresh navigation stylesheet with white Home"
+            git commit -m "Update Miss Minutes for current TVA layout"
             git push origin HEAD:main
           fi
