@@ -2,10 +2,15 @@
 
 Repository della sezione Archivio TVA del portale indipendente Marvel Italia Fans.
 
-## Pubblicazione
-
-Il sito sarà distribuito tramite GitHub Pages dalla root del branch `main`. Caricare i contenuti web della Revisione 51, con `index.html` e gli asset autorizzati alla pubblicazione; non caricare backup o materiale privato.
+Sito pubblico: https://placidochatgpt-svg.github.io/archivio-tva/
 
 NEWS & UPDATE: https://placidochatgpt-svg.github.io/marvel-news/
 
-Stato: repository predisposto; sito non ancora pubblicato.
+## Pubblicazione
+
+Il sito è distribuito tramite GitHub Pages dalla root del branch `main` (Revisione 51, `index.html` statico).
+
+## Immagini
+
+In questo repository vengono caricate solo immagini con diritti di riutilizzo documentati e verificabili (licenza libera con autore e link alla licenza, pubblico dominio o autorizzazione documentata).
+Le fotografie e i fotogrammi della Revisione 51 privi di tale documentazione non sono pubblicati qui: il sito mostra al loro posto le copertine/segnaposto previsti, mantenendo funzioni e protezione spoiler.
