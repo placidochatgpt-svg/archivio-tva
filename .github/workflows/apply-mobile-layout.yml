@@ -1,0 +1,41 @@
+name: Apply mobile layout
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apply-mobile-layout.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Insert mobile-only stylesheet
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_bytes()
+          css=Path('mobile-compact.css').read_bytes()
+          marker=b'<style id="tva-mobile-compact-r52">'
+          if marker not in s:
+              assert s.count(b'</head>') == 1
+              assert b'@media(max-width:700px) and (hover:none) and (pointer:coarse)' in css
+              assert b'class="tva-medal-card' in s and b'data-secondary="true"' in s
+              addition=marker+b'\n'+css+b'</style>'
+              result=s.replace(b'</head>',addition+b'</head>',1)
+              assert result.replace(addition,b'',1)==s
+              p.write_bytes(result)
+          else:
+              assert marker+ b'\n'+css+b'</style>' in s
+          PY
+          git diff --stat
+          if git diff --quiet -- index.html; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Apply smartphone-only TVA compact layout"
+          git push origin HEAD:main
