@@ -1,0 +1,42 @@
+name: Unify portal navigation
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/unify-portal-navigation.yml"
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply scoped navigation patch
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          path = Path("index.html")
+          source = path.read_bytes().decode("utf-8")
+          replacements = json.loads("[[\"<nav id=\\\"mif-global-tva\\\" aria-label=\\\"Sezioni Marvel Italia Fans\\\"><div class=\\\"mif-global-top\\\"><a class=\\\"mif-global-brand\\\" href=\\\"https://placidochatgpt-svg.github.io/marvel-news/#home\\\"><b>MIF</b> MARVEL ITALIA FANS</a></div><div class=\\\"mif-global-menu\\\"><div class=\\\"mif-global-group\\\"><a href=\\\"./\\\" aria-current=\\\"page\\\">ARCHIVIO TVA</a><a href=\\\"https://placidochatgpt-svg.github.io/marvel-news/\\\">NEWS &amp; UPDATE</a></div><a class=\\\"mif-global-home\\\" href=\\\"https://placidochatgpt-svg.github.io/marvel-news/#home\\\"><svg viewBox=\\\"0 0 24 24\\\" width=\\\"17\\\" height=\\\"17\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"1.8\\\" aria-hidden=\\\"true\\\"><path d=\\\"m3 10 9-7 9 7v10h-6v-7H9v7H3z\\\"/></svg>HOME</a><div class=\\\"mif-global-group\\\"><span aria-disabled=\\\"true\\\">GIOCA<small>In arrivo</small></span><span aria-disabled=\\\"true\\\">SHOP<small>In arrivo</small></span><a href=\\\"https://placidochatgpt-svg.github.io/marvel-news/#chi-siamo\\\">CHI SIAMO?</a></div></div></nav>\",\"<nav id=\\\"mif-global-tva\\\" class=\\\"mif-unified-nav\\\" aria-label=\\\"Sezioni Marvel Italia Fans\\\"><div class=\\\"mif-global-top\\\"><a class=\\\"mif-global-brand\\\" href=\\\"/\\\"><b>MIF</b> MARVEL ITALIA FANS</a></div><div class=\\\"mif-global-menu mif-unified-menu\\\"><div class=\\\"mif-unified-group mif-global-group\\\"><a class=\\\"mif-unified-item\\\" href=\\\"/archivio-tva/\\\" aria-current=\\\"page\\\">ARCHIVIO TVA</a><a class=\\\"mif-unified-item\\\" href=\\\"/marvel-news/\\\">NEWS &amp; UPDATE</a></div><a class=\\\"mif-unified-item mif-unified-home mif-global-home\\\" href=\\\"/\\\"><svg viewBox=\\\"0 0 24 24\\\" width=\\\"17\\\" height=\\\"17\\\" fill=\\\"none\\\" stroke=\\\"currentColor\\\" stroke-width=\\\"1.8\\\" aria-hidden=\\\"true\\\"><path d=\\\"m3 10 9-7 9 7v10h-6v-7H9v7H3z\\\"/></svg>HOME</a><div class=\\\"mif-unified-group mif-global-group\\\"><span class=\\\"mif-unified-item\\\" aria-disabled=\\\"true\\\">GIOCA<small>In arrivo</small></span><span class=\\\"mif-unified-item\\\" aria-disabled=\\\"true\\\">SHOP<small>In arrivo</small></span><a class=\\\"mif-unified-item\\\" href=\\\"/#chi-siamo\\\">CHI SIAMO?</a></div></div></nav>\"],[\"</head>\",\"<style id=\\\"mif-unified-navigation-v1\\\">\\n/* Identical portal menu across Home, News and Archivio TVA. */\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav{position:sticky;top:0;z-index:90;width:100%;max-width:1360px;box-sizing:border-box;margin:0 auto;padding:0 20px;background:#10131a;border:0;border-radius:0 0 11px 11px;box-shadow:0 6px 16px #0005;font-family:system-ui,sans-serif}\\n#mif-global-tva.mif-unified-nav{top:calc(0px - var(--mif-brand-height))}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-menu{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.85fr) minmax(0,3fr);align-items:stretch;gap:0;box-sizing:border-box;height:55px;min-height:55px;overflow:visible;border:0;border-bottom:1px solid #ffffff25;border-radius:0 0 11px 11px;background:#171820;box-shadow:none;backdrop-filter:none}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-group{display:flex;align-items:stretch;min-width:0}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-item{position:relative;display:flex;flex:1 1 0;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-width:0;min-height:0;box-sizing:border-box;gap:3px;padding:5px 7px;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:.065em;white-space:normal;overflow-wrap:normal;text-decoration:none;color:#f0edf3;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;text-shadow:none}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-item::before{content:none}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-item+.mif-unified-item::before{content:\\\"\\\";position:absolute;left:0;top:24%;height:52%;width:1px;background:#ffffff13}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-home{border-left:1px solid #ffffff15;border-right:1px solid #ffffff15;background:#ffffff09}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-item[aria-current=\\\"page\\\"]{color:#ffe0a6;border-bottom-color:#dda451;background:linear-gradient(0deg,#d9a14e26,transparent)}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav a.mif-unified-item:hover{background:#ffffff12;color:#fff}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-item[aria-disabled=\\\"true\\\"]{color:#aaa7b4;cursor:default}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-item small{display:block;color:#aaa7b4;font:600 9px/1.1 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:0}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-home svg{width:17px;height:17px;flex-shrink:0}\\nbody.mif-unified-portal>header{box-sizing:border-box;max-width:1360px;height:64px;padding:8px 20px}\\n#mif-global-tva.mif-unified-nav .mif-global-top{height:64px;box-sizing:border-box;display:flex;align-items:center;padding:8px 0}\\n@media(max-width:700px){\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav{padding:0 6px}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-menu{height:44px;min-height:44px;grid-template-columns:minmax(0,2fr) minmax(40px,.85fr) minmax(0,3fr)}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-item{padding:4px 2px;font-size:9px;letter-spacing:0;line-height:1.15;gap:2px}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-item small{font-size:7px}\\n:is(#site-nav,#mif-navigation,#mif-global-tva).mif-unified-nav .mif-unified-home svg{width:14px;height:14px}\\nbody.mif-unified-portal>header{height:48px;padding:4px 6px}\\nbody.mif-unified-portal>header .brand-mark{width:34px;height:34px}\\nbody.mif-unified-portal>header .mark{padding:5px 6px}\\n#mif-global-tva.mif-unified-nav .mif-global-top{height:48px;padding:4px 0}\\n}\\n</style></head>\"]]")
+          for old, new in replacements:
+              assert source.count(old) == 1, repr(old[:120])
+              source = source.replace(old,new,1)
+          assert 'id="mif-unified-navigation-v1"' in source
+          assert 'id="chapterjump"' in source and 'id="motion"' in source and 'id="mode"' in source
+          assert 'id="tva-personal-feature-card"' in source
+          path.write_bytes(source.encode("utf-8"))
+          print("PASS: common portal navigation, TVA controls preserved")
+          PY
+      - name: Commit and remove temporary workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git rm .github/workflows/unify-portal-navigation.yml
+          git commit -m "Unify Marvel Italia Fans global navigation"
+          git push origin HEAD:main
