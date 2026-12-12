@@ -1,0 +1,83 @@
+name: Repair TVA photo identity references R52
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/photo-recovery-r52.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch exact identity references and prepare audit
+        run: |
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          def read(name):
+              m=re.search(r'^const '+re.escape(name)+r'=(.*);$',s,re.M)
+              assert m, name
+              return json.loads(m.group(1))
+          roster=read('characterRoster')
+          overrides=read('photoOverrides26')
+          original=dict(overrides)
+          rows=json.loads("[[\"im3\",\"J.A.R.V.I.S.\",\"Just A Rather Very Intelligent System\"],[\"ultron\",\"J.A.R.V.I.S.\",\"Just A Rather Very Intelligent System\"],[\"a12\",\"Leo Fitz\",\"Leopold Fitz\"],[\"a13\",\"Leo Fitz\",\"Leopold Fitz\"],[\"a21\",\"Leo Fitz\",\"Leopold Fitz\"],[\"a22\",\"Leo Fitz\",\"Leopold Fitz\"],[\"a31\",\"Leo Fitz\",\"Leopold Fitz\"],[\"gotg\",\"L'Altro\",\"Other (Chitauri)\"],[\"gotg\",\"Carina\",\"Carina\"],[\"j1\",\"Wendy Ross-Hogarth\",\"Wendy Ross\"],[\"if1\",\"Jeri Hogarth\",\"Jeryn Hogarth\"],[\"ultron\",\"Erik Selvig\",\"Erik Selvig\"],[\"a13\",\"Nick Fury\",\"Nicholas Fury\"]]")
+          for pid,name,identity in rows:
+              matches=[c for c in roster[pid] if c['name']==name and c.get('earth')=='616']
+              assert len(matches)==1,(pid,name)
+              key=pid+'|'+name
+              if key in overrides:
+                  continue
+              title=identity+' (Earth-199999)'
+              from urllib.parse import quote
+              overrides[key]={'title':title,'source':'https://marvel.fandom.com/wiki/'+quote(title.replace(' ','_'),safe='')}
+          line='const photoOverrides26='+json.dumps(overrides,ensure_ascii=False,separators=(',',':'))+';'
+          s,n=re.subn(r'^const photoOverrides26=.*;$',lambda _:line,s,count=1,flags=re.M)
+          assert n==1
+          old='   if(!phasePhoto)return null;'
+          new='   if(!phasePhoto)return !photoBlocked26(c,id)?characterImageR41(c,id,explicitPhoto,skipStatic):null;'
+          if old in s:
+              assert s.count(old)==1
+              s=s.replace(old,new,1)
+          old='   return null;\n }\n\n const reserve=bkPhotoCandidateR42(c,id);'
+          new='   return !photoBlocked26(c,id)&&!c.photoHoldR27?characterImageR41(c,id,explicitPhoto,skipStatic):null;\n }\n\n const reserve=bkPhotoCandidateR42(c,id);'
+          if old in s:
+              assert s.count(old)==1
+              s=s.replace(old,new,1)
+          assert 'if(!phasePhoto)return !photoBlocked26' in s
+          assert 'return !photoBlocked26(c,id)&&!c.photoHoldR27?characterImageR41' in s
+          assert read('characterRoster')==roster
+          phase=read('phaseOnePhotoR43')
+          pins=read('shield5ScenePhotosR27')
+          indexed=read('verifiedCharacterFiles')
+          entities=read('reviewedEntityPhotos')
+          audit={'note':'Static inventory only; no image considered visually verified or newly recovered by this repair. Previously rejected photos remain blocked.','productions':len(roster),'appearances':sum(map(len,roster.values())),'held_appearances':sum(bool(c.get('photoHoldR27')) for a in roster.values() for c in a),'phase_references':len(phase),'scene_references':len(pins),'indexed_references':len(indexed),'entity_references':len(entities),'new_identity_routes':[{'project':pid,'name':name,'title':overrides[pid+'|'+name]['title'],'status':'identity source confirmed, image not yet verified'} for pid,name,_ in rows if pid+'|'+name not in original]}
+          Path('/tmp/tva-photo-audit-r52.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding='utf-8')
+          # Verify the actual inline script containing the resolver before committing.
+          target=s.index('async function characterImage(c,id,')
+          start=s.rfind('<script',0,target)
+          start=s.index('>',start)+1
+          end=s.index('</script>',target)
+          Path('/tmp/tva-photo-check.js').write_text(s[start:end],encoding='utf-8')
+          p.write_text(s,encoding='utf-8')
+          print(json.dumps(audit,ensure_ascii=False,indent=2))
+          PY
+          node --check /tmp/tva-photo-check.js
+      - name: Upload static photo audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: tva-photo-audit-r52
+          path: /tmp/tva-photo-audit-r52.json
+      - name: Commit only validated HTML
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Repair R52 photo identity routes and exact resolver fallback"
+            git push origin HEAD:main
+          fi
