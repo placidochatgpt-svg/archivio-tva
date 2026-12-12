@@ -18,20 +18,12 @@ jobs:
           from pathlib import Path
           p=Path('index.html')
           s=p.read_text(encoding='utf-8')
-          if '/portal-navigation.css?v=2' in s:
+          if '/portal-navigation.css?v=3' in s:
               raise SystemExit(0)
-          s,n=re.subn(r'<style id="mif-unified-navigation-v1">[\s\S]*?</style>', '<link rel="stylesheet" href="/portal-navigation.css?v=2">', s)
+          assert s.count('/portal-navigation.css?v=2')==1
+          s=s.replace('/portal-navigation.css?v=2','/portal-navigation.css?v=3',1)
+          s,n=re.subn(r'<a class="mif-unified-item" href="/#chi-siamo">CHI SIAMO\?</a>', '', s)
           assert n==1
-          s,n=re.subn(r'<div class="mif-global-top"><a class="mif-global-brand" href="/"><b>MIF</b> MARVEL ITALIA FANS</a></div>', '', s)
-          assert n==1
-          for old,new in [
-              (",brand=nav.querySelector('.mif-global-top')",""),
-              ("Math.ceil(brand.getBoundingClientRect().height)+'px'","'0px'"),
-              ("[brand,menu,tools]","[menu,tools]"),
-              ("</head>",'<style>#mif-global-tva.mif-unified-nav{top:0!important}</style></head>')]:
-              assert s.count(old)==1, old
-              s=s.replace(old,new,1)
-          assert 'brand.getBoundingClientRect()' not in s
           assert s.count('id="mif-global-tva"')==1
           p.write_text(s,encoding='utf-8')
           PY
@@ -41,6 +33,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           if ! git diff --cached --quiet; then
-            git commit -m "Remove TVA masthead and share portal navigation"
+            git commit -m "Remove About from TVA navigation and load new section colors"
             git push origin HEAD:main
           fi
