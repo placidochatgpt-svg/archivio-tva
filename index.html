@@ -1373,7 +1373,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
             <button class="mm-topic" type="button" data-mm-topic="map"><span class="mm-topic-icon">◎</span><span>Multiverso<small>Terre e ramificazioni</small></span></button>
             <button class="mm-topic" type="button" data-mm-topic="archive"><span class="mm-topic-icon">▤</span><span>Enciclopedia<small>Personaggi e dossier</small></span></button>
             <button class="mm-topic" type="button" data-mm-topic="personal"><span class="mm-topic-icon">✧</span><span>Area personale<small>Collezione e maratone</small></span></button>
-            <button class="mm-topic" type="button" data-mm-topic="backup"><span class="mm-topic-icon">⇧</span><span>Salvataggi<small>Backup e trasferimento</small></span></button>
+            <button class="mm-topic" type="button" data-mm-topic="backup"><span class="mm-topic-icon">⇧</span><span>Salvataggi<small>Progressi nel browser</small></span></button>
           </div>
           <button id="mm-topic-jump" class="mm-topic-jump" type="button">Apri questa sezione ↗</button>
           <div class="mm-actions">
@@ -1388,7 +1388,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
       </section>
     </div>
     <div id="mm-spotlight" aria-hidden="true" hidden></div><div id="mm-tour-card" aria-live="polite">
-      <div class="mm-tour-top"><span class="mm-tour-step" id="mm-tour-step">TOUR GUIDATO · 1/10</span><button type="button" id="mm-tour-exit" aria-label="Termina il tour">✕</button></div>
+      <div class="mm-tour-top"><span class="mm-tour-step" id="mm-tour-step">TOUR GUIDATO</span><button type="button" id="mm-tour-exit" aria-label="Termina il tour">✕</button></div>
       <div class="mm-tour-dialogue"><span class="mm-character mm-character-tour"><svg class="mm-mascot" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(10 5)" stroke="#24150e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><g class="mm-limbs" fill="none"><path d="M85 177l-2 48M116 177l-2 48" stroke-width="7"/><path fill="#ff8e15" d="M84 220q-13 -2 -22 8l-9 10q-3 6 6 7h32l2-22zM115 220q11-2 20 8l12 10q4 7-5 7h-35l1-23z"/><path d="M61 237q15-9 28-2M111 235q16-6 28 2"/></g><g class="mm-arm-left"><path fill="#ff9416" d="M22 104Q5 127 1 144q-4 11 10 14l22 1 4-15-16-3 16-21z"/><path fill="#fff7e6" d="M25 151q1-19 15-24 13-6 24 7 8 13-2 16-6 0-9-9 5 11-2 14-7 1-10-6 4 12-6 13l-10-1z"/><path d="M41 134q7 2 12 9M46 129q9 3 12 10" fill="none" stroke-width="2.3"/></g><g class="mm-arm-right"><path fill="#ff9416" d="M176 106q17 22 23 38 3 8-7 13l-24 11-8-15 19-9-13-20z"/><path fill="#fff7e6" d="M168 151q-12-3-19 8-8 12-2 21 5 6 13 3 7-3 2-9l-6-4 11-4q8-5 1-15z"/><path d="M152 170q7-5 13-4" fill="none" stroke-width="2"/></g><circle cx="100" cy="100" r="87" fill="#ff9215" stroke-width="4.7"/><circle cx="100" cy="100" r="83.5" fill="none" stroke="#ffb644" stroke-width="1.3"/><g fill="none" stroke="#24150e"><path d="M100 18v7" transform="rotate(30 100 100)" stroke-width="2.8"/><path d="M100 18v7" transform="rotate(60 100 100)" stroke-width="2.8"/><path d="M100 18v12" transform="rotate(90 100 100)" stroke-width="5"/><path d="M100 18v7" transform="rotate(120 100 100)" stroke-width="2.8"/><path d="M100 18v7" transform="rotate(150 100 100)" stroke-width="2.8"/><path d="M100 18v12" transform="rotate(180 100 100)" stroke-width="5"/><path d="M100 18v7" transform="rotate(210 100 100)" stroke-width="2.8"/><path d="M100 18v7" transform="rotate(240 100 100)" stroke-width="2.8"/><path d="M100 18v12" transform="rotate(270 100 100)" stroke-width="5"/><path d="M100 18v7" transform="rotate(300 100 100)" stroke-width="2.8"/><path d="M100 18v7" transform="rotate(330 100 100)" stroke-width="2.8"/></g><g class="mm-eyes"><path fill="#fff9e9" d="M53 109Q48 92 52 72q5-17 18-17 16 0 20 23l1 31q0 7-7 7H61q-8 0-8-7zM112 109q-4-20 1-39 5-15 19-15 16 0 20 22l1 31q0 8-9 8h-24q-8 0-8-7z"/><path fill="#24150e" d="M65 70q11-4 15 8l-5 7 8-1q2 19-6 25-13 6-16-13-3-18 4-26zM127 70q11-4 15 8l-5 7 8-1q2 19-6 25-13 6-16-13-3-18 4-26z" stroke-width="1.4"/><path fill="none" d="M57 60l-4-8M64 56l-1-10M73 56l4-9M116 60l-4-8M124 56l-1-10M133 56l4-9" stroke-width="2.9"/></g><path class="mm-smile" d="M80 130q20 10 38-5" fill="none" stroke-width="2.7"/><path d="M100 100V24" stroke-width="6.4"/><path d="M100 100l23 41" stroke-width="7.2"/><circle cx="100" cy="100" r="7" fill="#24150e" stroke="#ffb94c" stroke-width="1.4"/></g></svg></span><div><h3 class="mm-tour-title" id="mm-tour-title"></h3>
       <p class="mm-tour-text" id="mm-tour-text"></p></div></div>
       <div class="mm-tour-progress"><span id="mm-tour-progress-fill"></span></div>
@@ -1407,15 +1407,16 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
   const seenKey='tva_miss_minutes_seen_v2';
   const autoKey='tva_miss_minutes_autostart_v2';
   const topics={
-    timeline:{title:'La Timeline',text:'All’inizio della Timeline trovi Filtri e impostazioni. Cerca un titolo, un personaggio o una fase; scegli ordine multiversale, cronologico o di pubblicazione, universo, Terra, stato e tipo. Inverti l’ordine con Dal primo / Dall’ultimo e usa Azzera filtri per ripristinare la vista. Le spunte non vengono cancellate dai filtri.',selector:'.v26-timeline-intro',jump:'.v26-timeline-intro'},
+    timeline:{title:'La Timeline',text:'All’inizio della Timeline scegli il percorso di visione; subito sotto trovi Filtri e impostazioni, inizialmente chiuso. Cerca un titolo, un personaggio o una fase; scegli ordine multiversale, cronologico o di pubblicazione, universo, Terra, stato e tipo. Inverti l’ordine con Dal primo / Dall’ultimo e usa Azzera filtri per ripristinare la vista. Le spunte non vengono cancellate dai filtri.',selector:'.v26-timeline-intro',jump:'.v26-timeline-intro'},
     spoiler:{title:'Protezione spoiler',text:'Con gli spoiler disattivati, le schede collegate a produzioni non ancora viste possono restare protette. Completa una produzione con la relativa spunta per sbloccare i contenuti collegati. Attivare la visualizzazione spoiler permette di consultare le informazioni, ma non equivale a segnare una visione.',selector:'#hero-mode',jump:'#hero-mode'},
     map:{title:'Mappa del Multiverso',text:'L’Osservatorio ti permette di esplorare le Terre, le ramificazioni e i collegamenti tra realtà. Apri la mappa dal riquadro dedicato, poi usa ricerca e filtri per restringere i risultati e aprire i dossier delle singole realtà.',selector:'#map-launch-button',jump:'#map-launch-button'},
     archive:{title:'Enciclopedia',text:'Qui trovi i dossier dei personaggi e le sezioni dedicate a squadre, organizzazioni e oggetti iconici. Puoi cercare per nome, alias o progetto; le informazioni soggette alla protezione spoiler rispettano le impostazioni di visione.',selector:'.archive-launch.feature-launch button[data-open-archive]',jump:'.archive-launch.feature-launch button[data-open-archive]'},
-    personal:{title:'Area personale e Mission Control',text:'L’Area personale si apre sul medagliere: completa progetti ed episodi per sbloccare traguardi e ricevere le notifiche. Le altre schede raccolgono statistiche, calendario, collezione, ricerca e maratone. La Timeline contiene la scelta del percorso; in Statistiche trovi avanzamento, durata e prossimo progetto.',selector:'#personal-hub',jump:'#personal-hub'},
-    backup:{title:'Backup e salvataggi',text:'I progressi e le preferenze sono conservati nel browser corrente. Non sono ancora sincronizzati tra dispositivi.',selector:'#personal-hub',jump:'#personal-hub'}
+    personal:{title:'Area personale e Mission Control',text:'L’Area personale parte chiusa: aprila per consultare Statistiche, Traguardi, Calendario, La mia collezione, Ricerca universale e Le mie maratone. La scelta del percorso è nella Timeline. Completa progetti ed episodi per aggiornare i progressi e sbloccare il medagliere.',selector:'#personal-hub',jump:'#personal-hub'},
+    backup:{title:'Salvataggio dei progressi',text:'I progressi e le preferenze sono salvati automaticamente nel browser corrente. Non sono ancora sincronizzati tra dispositivi: non occorre esportare o importare backup.',selector:'#personal-hub',jump:'#personal-hub'}
   };
-  const tourSteps=[{"selector": "header .nav", "title": "La barra di navigazione", "text": "Da qui puoi saltare alle sezioni e richiamare Miss Minutes in qualsiasi momento."}, {"selector": "#hero-mode", "title": "Protezione spoiler", "text": "Questo è l’interruttore principale accanto al titolo Archivio TVA. Lascialo disattivato per sbloccare i dossier man mano che completi le produzioni. Attivarlo non segna nulla come visto."}, {"selector": ".archive-launch.feature-launch:not(.map-launch-card)", "title": "Enciclopedia del Multiverso", "text": "Dal grande riquadro Esplora l’archivio apri personaggi, varianti, squadre, organizzazioni e oggetti. Cerca per nome, alias e Terra; i dossier protetti si sbloccano con la visione."}, {"selector": ".map-launch-card", "title": "Osservatorio del Multiverso", "text": "Dal riquadro Apri osservatorio esplori Terre e ramificazioni. Seleziona un nodo della mappa per consultarne il dossier e i collegamenti; usa ricerca e filtri per orientarti."}, {"selector": "#personal-hub .ultimate-tabs", "title": "Area personale", "text": "Il medagliere è la prima scheda: sblocchi traguardi con le spunte e ricevi una notifica. Qui trovi anche statistiche, calendario, collezione, ricerca universale e maratone. I progressi vengono salvati nel browser."}, {"selector": ".route-dashboard", "title": "Timeline · Percorsi", "text": "Scegli Completa, Trama principale, Verso Doomsday e Secret Wars o la tua maratona personale. Cambiare percorso non cancella le spunte.", "mobileSelector": ".route-dashboard .route-option[aria-pressed=\"true\"]"}, {"selector": ".watch-dashboard", "title": "Statistiche · Avanzamento", "text": "Controlla il tempo già visto, quello rimanente e il prossimo progetto. Continua la visione ti porta al titolo successivo del percorso attivo."}, {"selector": ".v26-timeline-intro", "title": "Inizio della Timeline", "text": "Eccoci all’inizio della Timeline. Qui trovi la guida alla visione, le saghe e le fasi. Prima di scorrere i progetti, personalizza la vista nel pannello Filtri e impostazioni."}, {"selector": ".v262-settings .toolbar", "title": "Timeline · Filtri e impostazioni", "text": "Apri questo pannello per cercare titoli, personaggi o fasi. Puoi scegliere ordine multiversale, cronologico o di pubblicazione, universo, Terra, stato e tipo. Inverti l’ordine o usa Azzera filtri senza perdere le spunte.", "mobileSelector": ".v262-settings > summary", "openFilters": true}, {"selector": "#timeline .card", "title": "Timeline · Schede e spunte", "text": "Ogni scheda mostra informazioni sulla produzione, prerequisiti e avvisi post-credit, quando presenti. Segna il progetto visto oppure usa la checklist episodi delle serie per aggiornare i progressi.", "mobileSelector": "#timeline .card h4"}];
+  const tourSteps=[{"selector":"#mif-global-tva .mif-unified-menu","title":"La barra del sito","text":"La barra rimane in alto mentre scorri: passa da Archivio TVA a News & Update o Home. Gioca e Shop sono in arrivo. Puoi riaprire Miss Minutes dal pulsante di assistenza in basso.","sticky":true},{"selector":"#hero-mode","title":"Protezione spoiler","text":"Accanto al titolo trovi l’interruttore Spoiler. Disattivati significa protezione attiva: le informazioni si sbloccano segnando i progetti visti. Attivare gli spoiler non modifica le spunte."},{"selector":".archive-launch.feature-launch:not(.map-launch-card)","title":"Enciclopedia dei personaggi","text":"Esplora l’archivio apre personaggi, varianti, squadre, organizzazioni e oggetti. Cerca per nome, alias o progetto; i dossier protetti rispettano le tue visioni."},{"selector":".map-launch-card","title":"Mappa del Multiverso","text":"Apri osservatorio per esplorare le Terre, i collegamenti e le ramificazioni. Puoi usare ricerca, filtri e navigatore cosmico per tracciare una rotta tra realtà."},{"selector":"#personal-hub > summary","title":"Area personale","text":"Questa sezione parte chiusa. Tocca Apri area personale per accedere a Statistiche, Traguardi, Calendario, La mia collezione, Ricerca universale e Le mie maratone.","collapsePersonal":true},{"selector":"#mission-control","mobileSelector":".watch-dashboard .watch-grid","tab":"dashboard","title":"Statistiche","text":"Controlla l’avanzamento del percorso, il tempo già visto e quello rimanente. Continua la visione ti porta al prossimo progetto. Le statistiche dettagliate sono suddivise per fase, Terra e tipologia."},{"selector":"#u-achievements","mobileSelector":"[data-u-tab='achievements']","tab":"achievements","title":"Traguardi","text":"Il medagliere si aggiorna completando progetti ed episodi. Qui puoi consultare i traguardi sbloccati e quelli ancora da conquistare."},{"selector":"#u-calendar .u-heading","tab":"calendar","title":"Calendario","text":"Consulta le prossime uscite, le date annunciate e i countdown disponibili. Le date possono cambiare; apri la scheda di un progetto per approfondire."},{"selector":"#u-collection-kind","tab":"collection","title":"La mia collezione","text":"Raccogli preferiti, titoli da rivedere, personaggi preferiti e cronologia personale. Le spunte e le preferenze sono salvate nel browser corrente."},{"selector":"#u-query","tab":"search","title":"Ricerca universale","text":"Cerca progetti, personaggi, interpreti, Terre, squadre e oggetti. Usa il filtro per categoria per restringere i risultati."},{"selector":"#u-routes .u-tools","tab":"routes","title":"Le mie maratone","text":"Crea una maratona personalizzata, scegli i progetti, salvala e attivala. La ritroverai tra i percorsi della Timeline."},{"selector":"#timeline-start","title":"La timeline","text":"Da qui inizia il viaggio tra saghe, fasi e universi. Sotto il titolo trovi la scelta del percorso e il pannello Filtri e impostazioni.","collapsePersonal":true},{"selector":".route-options","mobileSelector":".route-dashboard .route-option[aria-pressed='true']","title":"Scegli il percorso","text":"Completa, Trama principale, Verso Doomsday e Secret Wars o Maratona personale: scegli cosa seguire. Cambiare percorso non cancella le spunte."},{"selector":".v262-settings > summary","title":"Filtri e impostazioni","text":"Il pannello parte chiuso. Aprilo per cercare titoli, personaggi o fasi, scegliere ordine, universo, Terra, stato e tipo. Puoi invertire l’ordine e azzerare i filtri senza perdere i progressi.","collapseFilters":true},{"selector":".v262-settings .toolbar","mobileSelector":"#query","title":"Personalizza la Timeline","text":"Usa i controlli per passare tra ordine multiversale, cronologico e di pubblicazione e affinare la vista. Le spunte rimangono salvate.","openFilters":true},{"selector":"#timeline .card","mobileSelector":"#timeline .card h4","fallback":"#timeline-start","title":"Schede dei progetti e spunte","text":"Apri le schede per informazioni, prerequisiti e avvisi post-credit, quando presenti. Segna i progetti visti e usa la checklist episodi delle serie. I collegamenti alle News compaiono per i progetti non ancora usciti."}];
   let currentTour=-1;
+  let tourState=null;
   let currentTarget=null;
   let lastFocus=null;
   const safeGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
@@ -1459,7 +1460,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
       target.scrollIntoView({behavior:'smooth',block:selector==='#map-launch-button'?'center':'start'});
       if(selector==='#map-launch-button' && target.getAttribute('aria-expanded')!=='true') target.click();
       else if(selector.includes('[data-open-archive]') && !document.querySelector('#character-archive')?.open) target.click();
-      else if(selector==='#hero-mode' || selector==='#export') target.focus({preventScroll:true});
+      else if(selector==='#hero-mode') target.focus({preventScroll:true});
     },100);
   }
   const spotlight=document.getElementById('mm-spotlight');
@@ -1478,25 +1479,31 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
   function stopTour(returnToGuide=true){
     clearHighlight();
     currentTour=-1;
+    if(tourState){const p=document.getElementById("personal-hub"),f=document.querySelector(".v262-settings");if(p)p.open=tourState.personal;if(f)f.open=tourState.filters;if(tourState.tab)document.querySelector('[data-u-tab="'+tourState.tab+'"]')?.click();tourState=null;}
     tourCard.classList.remove('is-visible');
     if(returnToGuide){openGuide(false);speech.innerHTML='Tour completato! Ora conosci le aree principali dell’Archivio TVA. Se vuoi, scegli un argomento per approfondirlo.';}
   }
   function renderTourStep(index){
     clearHighlight();
-    if(index<0){stopTour(true);return;}
-    if(index>=tourSteps.length){stopTour(true);return;}
+    if(index<0||index>=tourSteps.length){stopTour(true);return;}
     currentTour=index;
-    const step=tourSteps[index];
-    if(step.selector.startsWith('#personal-hub')||step.selector==='.watch-dashboard')document.getElementById('personal-hub').open=true;
-    if(step.selector==='.watch-dashboard')document.querySelector('[data-u-tab="dashboard"]')?.click();
-    if(step.openFilters)document.querySelector('.v262-settings').open=true;
-    const target=document.querySelector(window.innerWidth<=720&&step.mobileSelector?step.mobileSelector:step.selector);
-    if(target){
+    const step=tourSteps[index], personal=document.getElementById('personal-hub'), filters=document.querySelector('.v262-settings');
+    if(step.collapsePersonal&&personal) personal.open=false;
+    if(step.tab&&personal){personal.open=true;document.querySelector('[data-u-tab="'+step.tab+'"]')?.click();}
+    if(step.collapseFilters&&filters) filters.open=false;
+    if(step.openFilters&&filters) filters.open=true;
+    const visible=el=>!!el&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+    let target=document.querySelector(window.innerWidth<=720&&step.mobileSelector?step.mobileSelector:step.selector);
+    if(!visible(target)) target=document.querySelector(step.selector);
+    if(!visible(target)&&step.fallback) target=document.querySelector(step.fallback);
+    if(visible(target)){
       currentTarget=target;
-      target.scrollIntoView({behavior:'instant',block:'start'});
-      // Leave space for the sticky header and the floating guide.
-      const header=document.querySelector('header');const top=(header?.getBoundingClientRect().bottom||60)+16;
-      const rect=target.getBoundingClientRect();window.scrollBy(0,rect.top-top);
+      if(step.sticky) window.scrollTo({top:0,behavior:'instant'});
+      else {
+        const stickyBottom=()=>Math.max(0,...[document.querySelector('#mif-global-tva'),document.querySelector('body>header')].filter(el=>visible(el)&&getComputedStyle(el).position==='sticky').map(el=>el.getBoundingClientRect().bottom));
+        target.scrollIntoView({behavior:'instant',block:'start'});
+        window.scrollBy(0,target.getBoundingClientRect().top-stickyBottom()-12);
+      }
     }
     document.getElementById('mm-tour-step').textContent='TOUR GUIDATO · '+(index+1)+'/'+tourSteps.length;
     document.getElementById('mm-tour-title').textContent=step.title;
@@ -1509,6 +1516,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
     updateSpotlight();requestAnimationFrame(updateSpotlight);
   }
   function startTour(){
+    tourState={personal:!!document.getElementById("personal-hub")?.open,filters:!!document.querySelector(".v262-settings")?.open,tab:document.querySelector("[data-u-tab][aria-pressed=true]")?.dataset.uTab};
     root.classList.remove('mm-open');
     overlay.setAttribute('aria-hidden','true');
     launcher.setAttribute('aria-expanded','false');
@@ -1532,7 +1540,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
   document.getElementById('mm-tour-prev').addEventListener('click',()=>renderTourStep(currentTour-1));
   document.getElementById('mm-tour-next').addEventListener('click',()=>renderTourStep(currentTour+1));
   document.getElementById('mm-tour-exit').addEventListener('click',()=>stopTour(false));
-  document.getElementById('mm-tour-end').addEventListener('click',()=>stopTour(true));
+  document.getElementById('mm-tour-end').addEventListener('click',()=>stopTour(false));
 
   if(new URLSearchParams(location.search).has('tva')){ /* preserve direct project navigation */ }else if(safeGet(seenKey)!=='1' && safeGet(autoKey)!=='0'){
     setTimeout(()=>{safeSet(seenKey,'1');openGuide(true);},900);
