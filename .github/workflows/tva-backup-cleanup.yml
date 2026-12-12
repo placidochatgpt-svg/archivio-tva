@@ -1,0 +1,44 @@
+name: Rimuovi pulsanti backup TVA
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tva-backup-cleanup.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nascondi i controlli manuali senza alterare la persistenza locale
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_bytes()
+          replacements = [
+              (b'<button id="export" type="button">Esporta backup</button>', b'<button id="export" type="button" hidden disabled style="display:none!important">Esporta backup</button>'),
+              (b'<button id="import" type="button">Importa backup</button>', b'<button id="import" type="button" hidden disabled style="display:none!important">Importa backup</button>'),
+              (b'Salvataggio locale dei preferiti non disponibile: usa Esporta.', b'Salvataggio locale dei preferiti non disponibile.'),
+              (b'Salvataggio locale non disponibile: usa Esporta.', b'Salvataggio locale non disponibile.')
+          ]
+          for old, new in replacements:
+              if s.count(old) == 1:
+                  s = s.replace(old, new, 1)
+              elif old not in s and s.count(new) == 1:
+                  pass
+              else:
+                  raise SystemExit("Unexpected markup; no changes written")
+          assert b'Progressi salvati nel browser.' in s
+          assert b"localStorage.setItem(episodeStorageKey" in s
+          p.write_bytes(s)
+          PY
+      - name: Commit only the requested change
+        run: |
+          if git diff --quiet -- index.html; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html
+          git commit -m "Nasconde i pulsanti di backup mantenendo il salvataggio locale"
+          git push origin HEAD:main
