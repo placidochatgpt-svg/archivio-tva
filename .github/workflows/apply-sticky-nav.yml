@@ -1,0 +1,37 @@
+name: Apply portal navigation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apply-sticky-nav.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply and test navigation and release filter
+        run: |
+          python3 apply-sticky-nav.py
+          if test -f /tmp/tva-release-test.js; then node /tmp/tva-release-test.js; fi
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          s=Path('index.html').read_text(encoding='utf-8')
+          for i,m in enumerate(re.finditer(r'<script\b([^>]*)>([\s\S]*?)</script>',s,re.I)):
+              if 'application/json' in m[1]: continue
+              p=Path('/tmp')/f'tva-check-{i}.js'
+              p.write_text(m[2],encoding='utf-8')
+              subprocess.run(['node','--check',str(p)],check=True)
+          print('JavaScript syntax PASS')
+          PY
+          git diff --stat
+          if git diff --quiet -- index.html; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Keep TVA portal navigation visible and news links for upcoming releases only"
+          git push origin HEAD:main
