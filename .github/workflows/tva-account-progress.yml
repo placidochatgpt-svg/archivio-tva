@@ -1,0 +1,53 @@
+name: TVA account progress isolation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tva-account-progress.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scope progress without modifying archive content
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,re
+          p=Path('index.html')
+          before=p.read_text(encoding='utf-8')
+          s=before
+          pairs=json.loads("[[\"<head>\",\"<head><script src=\\\"/account/progress-scope.js?v=1\\\"></script><script>window.MIFProgress.watch();window.addEventListener('storage',e=>{if(e.key&&['marvel-italia-fans-visti-v1','marvel-italia-fans-episodes-v1','marvel-atlas-personal-v1','marvel-atlas-watch-route-v1'].some(k=>{try{return e.key===window.MIFProgress.key(k)}catch{return false}}))location.reload()});</script>\"],[\"const storageKey='marvel-italia-fans-visti-v1';\",\"const storageKey=window.MIFProgress.key('marvel-italia-fans-visti-v1');\"],[\"const episodeStorageKey='marvel-italia-fans-episodes-v1';\",\"const episodeStorageKey=window.MIFProgress.key('marvel-italia-fans-episodes-v1');\"],[\"const personalKey='marvel-atlas-personal-v1';\",\"const personalKey=window.MIFProgress.key('marvel-atlas-personal-v1');\"],[\"localStorage.getItem('marvel-atlas-watch-route-v1')\",\"localStorage.getItem(window.MIFProgress.key('marvel-atlas-watch-route-v1'))\"],[\"localStorage.setItem('marvel-atlas-watch-route-v1',mode)\",\"localStorage.setItem(window.MIFProgress.key('marvel-atlas-watch-route-v1'),mode)\"],[\"byId('saveinfo').textContent='Progressi salvati nel browser.';\",\"byId('saveinfo').textContent=window.MIFProgress.initial?'Progressi salvati per questo account nel browser.':'Progressi ospite salvati nel browser.';\"],[\"/account/portal-account.js?v=2\",\"/account/portal-account.js?v=5\"]]")
+          for old,new in pairs:
+              if new in s:
+                  assert s.count(new)==1, new[:100]
+                  continue
+              assert s.count(old)==1, (old[:120],s.count(old))
+              s=s.replace(old,new,1)
+          if before!=s:
+              restored=s
+              for old,new in reversed(pairs):
+                  restored=restored.replace(new,old,1)
+              assert restored==before, 'Unrelated content changed'
+          for name in ['characterRoster','photoOverrides26','phaseOnePhotoR43','reviewedEntityPhotos','catalogo']:
+              pattern=r'^const '+name+r'=.*;$'
+              assert re.search(pattern,before,re.M).group()==re.search(pattern,s,re.M).group()
+          target=s.index("const storageKey=window.MIFProgress.key")
+          start=s.index('>',s.rfind('<script',0,target))+1
+          end=s.index('</script>',target)
+          Path('/tmp/tva-progress-check.js').write_text(s[start:end],encoding='utf-8')
+          p.write_text(s,encoding='utf-8')
+          print('PASS: all 4 progress keys scoped; archive contents unchanged')
+          PY
+          node --check /tmp/tva-progress-check.js
+      - name: Commit only validated patch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "TVA: isolate progress for each signed-in account"
+            git push origin HEAD:main
+          fi
