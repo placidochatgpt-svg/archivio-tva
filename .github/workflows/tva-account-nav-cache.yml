@@ -1,0 +1,39 @@
+name: Refresh shared account navigation stylesheet
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tva-account-nav-cache.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update stylesheet version only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          old='/account/portal-account.css?v=1'
+          new='/account/portal-account.css?v=2'
+          if new not in s:
+              assert s.count(old)==1
+              updated=s.replace(old,new,1)
+              assert updated.replace(new,old,1)==s
+              p.write_text(updated,encoding='utf-8')
+          else:
+              assert s.count(new)==1 and old not in s
+          print('PASS: shared CSS link updated; archive content unchanged')
+          PY
+      - name: Commit validated change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh TVA shared navigation stylesheet"
+            git push origin HEAD:main
+          fi
