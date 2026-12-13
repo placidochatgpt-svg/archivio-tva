@@ -1,0 +1,38 @@
+name: Configure canonical TVA URL
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tva-seo.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch only SEO metadata
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          title='<title>Archivio TVA | Marvel Italia Fans</title>'
+          meta='<link rel="canonical" href="https://marvelitaliafans.it/archivio-tva/"><meta property="og:url" content="https://marvelitaliafans.it/archivio-tva/"><meta property="og:site_name" content="Marvel Italia Fans"><meta property="og:locale" content="it_IT">'
+          if meta not in s:
+              assert s.count(title)==1
+              assert 'rel="canonical"' not in s
+              result=s.replace(title,title+meta,1)
+              assert result.replace(meta,'',1)==s
+              p.write_text(result,encoding='utf-8')
+          print('PASS: canonical URL; all archive data preserved')
+          PY
+      - name: Commit validated metadata
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Set official domain canonical URL for Archivio TVA"
+            git push origin HEAD:main
+          fi
