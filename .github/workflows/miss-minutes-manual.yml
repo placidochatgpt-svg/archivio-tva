@@ -1,0 +1,40 @@
+name: Miss Minutes manual launch only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/miss-minutes-manual.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove automatic guide opening
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          if 'openGuide(true)' in s:
+              pairs=json.loads("[[\"<label><input type=\\\"checkbox\\\" id=\\\"mm-guide-no-auto\\\"> Non aprire automaticamente all’avvio</label>\",\"<span>La guida si apre solo su richiesta.</span>\"],[\"  const autoBox=document.getElementById('mm-guide-no-auto');\\n\",\"\"],[\"  const seenKey='tva_miss_minutes_seen_v2';\\n\",\"\"],[\"  const autoKey='tva_miss_minutes_autostart_v2';\\n\",\"\"],[\"  const safeGet=k=>{try{return localStorage.getItem(k)}catch{return null}};\\n  const safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};\\n  autoBox.checked=safeGet(autoKey)==='0';\\n\",\"\"],[\"  autoBox.addEventListener('change',()=>safeSet(autoKey,autoBox.checked?'0':'1'));\\n\",\"\"],[\"  if(new URLSearchParams(location.search).has('tva')){ /* preserve direct project navigation */ }else if(safeGet(seenKey)!=='1' && safeGet(autoKey)!=='0'){\\n    setTimeout(()=>{safeSet(seenKey,'1');openGuide(true);},900);\\n  }else if(safeGet(seenKey)!=='1'){\\n    safeSet(seenKey,'1');\\n  }\",\"  // Miss Minutes opens only after explicit user interaction.\"]]")
+              for old,new in pairs:
+                  assert s.count(old)==1, old[:100]
+                  s=s.replace(old,new,1)
+              assert 'openGuide(true)' not in s
+              assert 'autoBox' not in s
+              assert "launcher.addEventListener('click',()=>openGuide(false));" in s
+              p.write_text(s,encoding='utf-8')
+          print('PASS: Miss Minutes manual launcher preserved; automatic launch removed')
+          PY
+      - name: Commit validated change
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Open Miss Minutes only on user request"
+            git push origin HEAD:main
+          fi
