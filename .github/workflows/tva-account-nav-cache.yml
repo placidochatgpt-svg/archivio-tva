@@ -17,7 +17,7 @@ jobs:
           from pathlib import Path
           p=Path('index.html')
           s=p.read_text(encoding='utf-8')
-          pairs=[('/account/portal-account.css?v=2','/account/portal-account.css?v=3'),('/account/portal-account.js?v=5','/account/portal-account.js?v=7')]
+          pairs=[('/account/portal-account.js?v=7','/account/portal-account.js?v=8')]
           original=s
           for old,new in pairs:
               if new in s:
