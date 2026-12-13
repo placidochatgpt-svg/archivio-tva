@@ -1,0 +1,133 @@
+{
+  "schema": "mif-release-calendar-v1",
+  "items": [
+    {
+      "id": "future-friendly2",
+      "title": "Your Friendly Neighborhood Spider-Man · Stagione 2",
+      "date": "2027-01-13",
+      "label": "13 gennaio 2027 · Disney+",
+      "source": "https://abcnews.com/Entertainment/zodiac-marvel-zombies-marvel-studios-showed-nycc-2026/story?id=137129744",
+      "credit": "ABC News · annuncio Marvel"
+    },
+    {
+      "id": "future-beyond",
+      "title": "Spider-Man: Beyond the Spider-Verse",
+      "date": "2027-06-18",
+      "label": "18 giugno 2027 · USA, Italia da confermare",
+      "source": "https://www.sonypicturesanimation.com/index.php/projects/films/spider-man-beyond-spider-verse",
+      "credit": "Sony Pictures Animation"
+    },
+    {
+      "id": "future-x97",
+      "title": "X-Men ’97 · Stagione 3",
+      "period": "2027",
+      "label": "2027 · data precisa da annunciare",
+      "source": "https://www.9to5marvel.com/upcoming-marvel-shows-after-visionquest-release-dates/",
+      "credit": "9to5Marvel · annuncio NYCC"
+    },
+    {
+      "id": "future-zombies1",
+      "title": "Marvel Zombies: The Winter Soldier",
+      "period": "2027-10",
+      "label": "Halloween 2027 · finestra di uscita",
+      "source": "https://www.9to5marvel.com/marvel-nycc-2026-panel-everything-announced/",
+      "credit": "9to5Marvel · annuncio NYCC"
+    },
+    {
+      "id": "future-zodiac",
+      "title": "Zodiac",
+      "period": "2028",
+      "label": "2028 · data da annunciare",
+      "source": "https://www.comicsbeat.com/nycc-26-marvel-television-and-animation-panel/",
+      "credit": "The Beat · annuncio NYCC"
+    },
+    {
+      "id": "future-zombies2",
+      "title": "Marvel Zombies: The Fist of Khonshu",
+      "period": "2028-10",
+      "label": "Halloween 2028 · finestra di uscita",
+      "source": "https://www.9to5marvel.com/marvel-nycc-2026-panel-everything-announced/",
+      "credit": "9to5Marvel · annuncio NYCC"
+    },
+    {
+      "id": "future-zombies3",
+      "title": "Marvel Zombies: The Last Guardian",
+      "period": "2029-10",
+      "label": "Halloween 2029 · finestra di uscita",
+      "source": "https://www.9to5marvel.com/marvel-nycc-2026-panel-everything-announced/",
+      "credit": "9to5Marvel · annuncio NYCC"
+    },
+    {
+      "id": "doom",
+      "date": "2026-12-16",
+      "label": "16 dicembre 2026 · Italia",
+      "source": "https://www.disney.it/film/avengers-doomsday",
+      "credit": "Disney Italia",
+      "title": "Avengers: Doomsday"
+    },
+    {
+      "id": "born3",
+      "period": "2027-03",
+      "label": "Marzo 2027 · finestra riportata, giorno da confermare",
+      "source": "https://www.9to5marvel.com/upcoming-marvel-shows-after-visionquest-release-dates/",
+      "credit": "9to5Marvel · finestra riportata",
+      "title": "Daredevil: Born Again · Stagione 3"
+    },
+    {
+      "id": "secretwars",
+      "date": "2027-12-17",
+      "label": "17 dicembre 2027 · USA, Italia da confermare",
+      "source": "https://au.variety.com/2025/film/news/avengers-delayed-doomsday-secret-wars-december-2-22910/",
+      "credit": "Variety · calendario annunciato da Disney",
+      "title": "Avengers: Secret Wars"
+    },
+    {
+      "id": "vision",
+      "date": "2026-10-14",
+      "label": "14 ottobre 2026 · Disney+ (UK)",
+      "source": "https://www.youtube.com/watch?v=sXKnmgmbkoE",
+      "credit": "Trailer ufficiale Marvel",
+      "title": "VisionQuest"
+    },
+    {
+      "id": "brand",
+      "date": "2026-07-31",
+      "label": "31 luglio 2026 · USA",
+      "source": "https://www.marvel.com/characters/spider-man-peter-parker/",
+      "credit": "Marvel",
+      "title": "Spider-Man: Brand New Day"
+    },
+    {
+      "id": "x972",
+      "date": "2026-07-01",
+      "label": "1 luglio 2026 · Disney+",
+      "source": "https://www.marvel.com/articles/tv-shows/x-men-97-season-2-trailer-july-1-2026-release-date-disney-plus",
+      "credit": "Marvel",
+      "title": "X-Men ’97 · Stagione 2"
+    },
+    {
+      "id": "born2",
+      "date": "2026-03-24",
+      "label": "24 marzo 2026 · USA",
+      "source": "https://en.wikipedia.org/wiki/Outline_of_the_Marvel_Cinematic_Universe",
+      "credit": "Cronologia pubblicata",
+      "title": "Daredevil: Born Again · Stagione 2"
+    },
+    {
+      "id": "wonder",
+      "period": "2026-01",
+      "label": "Gennaio 2026 · Disney+",
+      "source": "https://marvelmoviesorder.com/upcoming-marvel-movies/",
+      "credit": "Calendario editoriale",
+      "title": "Wonder Man"
+    },
+    {
+      "id": "lastkill",
+      "period": "2026-05",
+      "label": "Maggio 2026 · Disney+",
+      "source": "https://marvelmoviesorder.com/upcoming-marvel-movies/",
+      "credit": "Calendario editoriale",
+      "title": "The Punisher: One Last Kill"
+    }
+  ]
+}
