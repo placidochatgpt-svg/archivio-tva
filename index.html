@@ -1390,7 +1390,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
             <button type="button" id="mm-go-timeline">Vai alla Timeline</button>
           </div>
           <div class="mm-footer">
-            <label><input type="checkbox" id="mm-guide-no-auto"> Non aprire automaticamente all’avvio</label>
+            <span>La guida si apre solo su richiesta.</span>
             <button type="button" id="mm-guide-close-2">Ho capito</button>
           </div>
         </div>
@@ -1411,10 +1411,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
   const panel=document.getElementById('mm-guide-panel');
   const speech=document.getElementById('mm-guide-speech');
   const jumpButton=document.getElementById('mm-topic-jump');
-  const autoBox=document.getElementById('mm-guide-no-auto');
   const tourCard=document.getElementById('mm-tour-card');
-  const seenKey='tva_miss_minutes_seen_v2';
-  const autoKey='tva_miss_minutes_autostart_v2';
   const topics={
     timeline:{title:'La Timeline',text:'All’inizio della Timeline scegli il percorso di visione; subito sotto trovi Filtri e impostazioni, inizialmente chiuso. Cerca un titolo, un personaggio o una fase; scegli ordine multiversale, cronologico o di pubblicazione, universo, Terra, stato e tipo. Inverti l’ordine con Dal primo / Dall’ultimo e usa Azzera filtri per ripristinare la vista. Le spunte non vengono cancellate dai filtri.',selector:'.v26-timeline-intro',jump:'.v26-timeline-intro'},
     spoiler:{title:'Protezione spoiler',text:'Con gli spoiler disattivati, le schede collegate a produzioni non ancora viste possono restare protette. Completa una produzione con la relativa spunta per sbloccare i contenuti collegati. Attivare la visualizzazione spoiler permette di consultare le informazioni, ma non equivale a segnare una visione.',selector:'#hero-mode',jump:'#hero-mode'},
@@ -1428,9 +1425,6 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
   let tourState=null;
   let currentTarget=null;
   let lastFocus=null;
-  const safeGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
-  const safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-  autoBox.checked=safeGet(autoKey)==='0';
 
   function openGuide(firstVisit=false){
     stopTour(false);
@@ -1545,17 +1539,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-enc-univ
   jumpButton.addEventListener('click',()=>{const sel=jumpButton.dataset.target;if(sel)goToTarget(sel);});
   document.getElementById('mm-start-tour').addEventListener('click',startTour);
   document.getElementById('mm-go-timeline').addEventListener('click',()=>goToTarget('.v26-timeline-intro'));
-  autoBox.addEventListener('change',()=>safeSet(autoKey,autoBox.checked?'0':'1'));
   document.getElementById('mm-tour-prev').addEventListener('click',()=>renderTourStep(currentTour-1));
   document.getElementById('mm-tour-next').addEventListener('click',()=>renderTourStep(currentTour+1));
   document.getElementById('mm-tour-exit').addEventListener('click',()=>stopTour(false));
   document.getElementById('mm-tour-end').addEventListener('click',()=>stopTour(false));
 
-  if(new URLSearchParams(location.search).has('tva')){ /* preserve direct project navigation */ }else if(safeGet(seenKey)!=='1' && safeGet(autoKey)!=='0'){
-    setTimeout(()=>{safeSet(seenKey,'1');openGuide(true);},900);
-  }else if(safeGet(seenKey)!=='1'){
-    safeSet(seenKey,'1');
-  }
+  // Miss Minutes opens only after explicit user interaction.
 })();
 
 </script>
