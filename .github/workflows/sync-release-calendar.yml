@@ -1,0 +1,50 @@
+name: Synchronize portal release calendar
+on:
+  push:
+    branches: [main]
+    paths: ['index.html','.github/workflows/sync-release-calendar.yml']
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tva-release-calendar
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export authoritative TVA release entries
+        run: |
+          python - <<'PY'
+          import json,re,datetime
+          from pathlib import Path
+          s=Path('index.html').read_text(encoding='utf-8')
+          raw=re.search(r'^const releaseCalendar=\[\n(.*?)^\];',s,re.M|re.S).group(1)
+          catalog=json.loads(re.search(r'^const catalogo=(.*);$',s,re.M).group(1))
+          titles={row.split('|')[0]:row.split('|')[1] for row in catalog.splitlines()}
+          items=[]
+          for line in raw.strip().splitlines():
+              x=dict(re.findall(r"([a-z]+):'([^']*)'",line))
+              assert x.get('id') and x.get('label') and x.get('source','').startswith('https://')
+              assert bool(x.get('date')) != bool(x.get('period'))
+              if 'date' in x:datetime.date.fromisoformat(x['date'])
+              else:assert re.fullmatch(r'\d{4}(?:-(?:0[1-9]|1[0-2]))?',x['period'])
+              x['title']=x.get('title') or titles[x['id']]
+              assert x['title']
+              items.append(x)
+          assert items and len({x['id'] for x in items})==len(items)
+          Path('release-calendar.json').write_text(json.dumps({'schema':'mif-release-calendar-v1','items':items},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print('Exported',len(items),'TVA calendar entries')
+          PY
+      - name: Commit only calendar changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release-calendar.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync portal release calendar from TVA"
+            git push origin HEAD:main
+          fi
