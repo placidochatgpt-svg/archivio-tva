@@ -17,15 +17,20 @@ jobs:
           from pathlib import Path
           p=Path('index.html')
           s=p.read_text(encoding='utf-8')
-          old='/account/portal-account.css?v=1'
-          new='/account/portal-account.css?v=2'
-          if new not in s:
-              assert s.count(old)==1
-              updated=s.replace(old,new,1)
-              assert updated.replace(new,old,1)==s
-              p.write_text(updated,encoding='utf-8')
-          else:
-              assert s.count(new)==1 and old not in s
+          pairs=[('/account/portal-account.css?v=2','/account/portal-account.css?v=3'),('/account/portal-account.js?v=5','/account/portal-account.js?v=7')]
+          original=s
+          for old,new in pairs:
+              if new in s:
+                  assert s.count(new)==1 and old not in s
+              else:
+                  assert s.count(old)==1, old
+                  s=s.replace(old,new,1)
+          if s!=original:
+              check=s
+              for old,new in reversed(pairs):
+                  if old in original: check=check.replace(new,old,1)
+              assert check==original
+              p.write_text(s,encoding='utf-8')
           print('PASS: shared CSS link updated; archive content unchanged')
           PY
       - name: Commit validated change
