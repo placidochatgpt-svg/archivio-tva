@@ -1,0 +1,43 @@
+name: TVA R57 restore original unified navigation
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tva-restore-nav-r57.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore pre-R56 markup and remove obsolete repair workflow
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text(encoding='utf-8')
+          before=s
+          s,n=re.subn(r'<style id="tva-edge-to-edge-r56">.*?</style>','',s,flags=re.S)
+          assert n in (0,1)
+          s=s.replace('href="/portal-navigation-v4.css?v=56"','href="/portal-navigation-v4.css"')
+          assert 'id="tva-edge-to-edge-r56"' not in s
+          assert s.count('href="/portal-navigation-v4.css"')==1
+          assert 'id="tva-compact-tools-r54"' in s
+          assert '<div class="brand"><b>MARVEL</b> ITALIA FANS' not in s
+          assert s[s.index('<body>'):]==before[before.index('<body>'):]
+          p.write_text(s,encoding='utf-8')
+          Path('.github/workflows/tva-edge-to-edge-r56.yml').unlink(missing_ok=True)
+          print('PASS: shared menu restored, R54 retained, body unchanged')
+          PY
+      - name: Commit validated restoration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git add -u .github/workflows/
+          if ! git diff --cached --quiet; then
+            git commit -m "R57: restore pre-R56 shared navigation and retain compact tools"
+            git push origin HEAD:main
+          fi
