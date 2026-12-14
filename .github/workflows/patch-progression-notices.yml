@@ -16,8 +16,8 @@ jobs:
           from pathlib import Path
           p = Path('index.html')
           s = p.read_text(encoding='utf-8')
-          old = '/account/portal-account.js?v=10'
-          new = '/account/portal-account.js?v=13'
+          old = '/account/portal-account.js?v=14'
+          new = '/account/portal-account.js?v=15'
           if new not in s:
               assert s.count(old) == 1, f'Expected one loader, found {s.count(old)}'
               s = s.replace(old, new, 1)
@@ -30,6 +30,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           if ! git diff --cached --quiet; then
-            git commit -m "TVA: enable subtle level-up notifications"
+            git commit -m "TVA: refresh integrated Pass and Arena notices"
             git push origin HEAD:main
           fi
