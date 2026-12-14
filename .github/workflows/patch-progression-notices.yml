@@ -1,0 +1,35 @@
+name: TVA progression notices deployment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/patch-progression-notices.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the shared notification bootstrap
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = '/account/portal-account.js?v=10'
+          new = '/account/portal-account.js?v=13'
+          if new not in s:
+              assert s.count(old) == 1, f'Expected one loader, found {s.count(old)}'
+              s = s.replace(old, new, 1)
+              p.write_text(s, encoding='utf-8')
+              print('PASS: Archivio TVA now loads progression notifications')
+          else:
+              print('PASS: notification loader already current')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "TVA: enable subtle level-up notifications"
+            git push origin HEAD:main
+          fi
