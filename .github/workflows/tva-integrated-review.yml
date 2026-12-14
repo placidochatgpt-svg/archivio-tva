@@ -1,0 +1,30 @@
+name: TVA integrated archive review
+on:
+  push:
+    branches: [main]
+    paths: ['tools/review_archive.py', '.github/workflows/tva-integrated-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tva-integrated-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Patch only verified navigation and account guards
+        run: python3 tools/review_archive.py
+      - name: Commit validated changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "TVA: repair deep links and guard progress on account changes"
+            git push origin HEAD:main
+          fi
